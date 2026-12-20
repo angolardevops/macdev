@@ -1,0 +1,12 @@
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+.vscode/settings.json
+.idea/
+*.swp
+.env
+.env.local
+.direnv/

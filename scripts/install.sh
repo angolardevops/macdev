@@ -1,0 +1,149 @@
+#!/usr/bin/env bash
+# macdev — instalação idempotente do ambiente de desenvolvimento.
+#
+#   ./scripts/install.sh               Homebrew + Brewfile + linguagens + Podman
+#   ./scripts/install.sh --dotfiles    também liga os dotfiles (com backup)
+#   ./scripts/install.sh --models      também descarrega modelos do Ollama
+#   ./scripts/install.sh --help
+#
+# Pode correr-se várias vezes: cada passo verifica primeiro se já está feito.
+
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+WITH_DOTFILES=0
+WITH_MODELS=0
+PYTHON_VERSIONS=(3.12 3.15)
+OLLAMA_MODELS=(llama3.1:8b qwen2.5-coder:14b nomic-embed-text)
+
+for arg in "$@"; do
+  case "$arg" in
+    --dotfiles) WITH_DOTFILES=1 ;;
+    --models)   WITH_MODELS=1 ;;
+    -h|--help)  sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "opção desconhecida: $arg" >&2; exit 2 ;;
+  esac
+done
+
+step() { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
+ok()   { printf '    \033[32m✓\033[0m %s\n' "$*"; }
+warn() { printf '    \033[33m!\033[0m %s\n' "$*"; }
+
+[[ "$(uname -s)" == Darwin ]] || { echo "Este script é para macOS." >&2; exit 1; }
+
+# ─── 1. Xcode Command Line Tools ─────────────────────────────────────────
+step "Xcode Command Line Tools"
+if xcode-select -p >/dev/null 2>&1; then
+  ok "já instaladas ($(xcode-select -p))"
+else
+  xcode-select --install || true
+  echo "Conclui a instalação na janela que abriu e corre este script outra vez."
+  exit 1
+fi
+
+# ─── 2. Homebrew ─────────────────────────────────────────────────────────
+step "Homebrew"
+if ! command -v brew >/dev/null 2>&1; then
+  for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    [[ -x $b ]] && eval "$("$b" shellenv)" && break
+  done
+fi
+if command -v brew >/dev/null 2>&1; then
+  ok "$(brew --version | head -1)"
+else
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+  grep -q 'brew shellenv' "$HOME/.zprofile" 2>/dev/null ||
+    echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> "$HOME/.zprofile"
+fi
+
+# ─── 3. Brewfile ─────────────────────────────────────────────────────────
+step "Pacotes do Brewfile (pode pedir a password de administrador)"
+if brew bundle check --file="$ROOT/Brewfile" >/dev/null 2>&1; then
+  ok "tudo instalado"
+else
+  brew bundle --file="$ROOT/Brewfile"
+fi
+
+# ─── 4. Linguagens ───────────────────────────────────────────────────────
+step "Python (uv)"
+for v in "${PYTHON_VERSIONS[@]}"; do
+  if uv python find "$v" >/dev/null 2>&1; then ok "Python $v"; else uv python install "$v"; fi
+done
+
+step "Go"
+if [[ -x "$HOME/go/bin/gopls" ]]; then ok "gopls"; else go install golang.org/x/tools/gopls@latest; fi
+
+step "Rust (rustup)"
+if command -v rustup >/dev/null 2>&1 || [[ -x "$HOME/.cargo/bin/rustup" ]]; then
+  export PATH="$HOME/.cargo/bin:$PATH"
+  ok "$(rustc --version)"
+else
+  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path
+  export PATH="$HOME/.cargo/bin:$PATH"
+fi
+rustup component add clippy rustfmt rust-analyzer >/dev/null 2>&1 && ok "clippy, rustfmt, rust-analyzer"
+
+# ─── 5. Contentores ──────────────────────────────────────────────────────
+step "Podman machine"
+if podman machine inspect >/dev/null 2>&1; then
+  ok "VM já existe"
+else
+  podman machine init --cpus 4 --memory 4096 --disk-size 60
+fi
+if [[ "$(podman machine list --format '{{.Running}}' 2>/dev/null)" == *true* ]]; then
+  ok "VM a correr"
+else
+  podman machine start
+fi
+
+step "Docker Desktop"
+settings="$HOME/Library/Group Containers/group.com.docker/settings-store.json"
+if [[ -f $settings ]]; then
+  engine=$(jq -r '.EngineTypeMac // "desconhecido"' "$settings")
+  if [[ $engine == docker-vmm ]]; then ok "motor: Docker VMM"; else
+    warn "motor: $engine — muda para Docker VMM em Settings → General → Virtual Machine Options"
+  fi
+else
+  warn "abre o Docker Desktop uma vez (open -a Docker) e aceita os termos"
+fi
+
+# ─── 6. Ollama ───────────────────────────────────────────────────────────
+step "Ollama"
+pgrep -xq Ollama || open -a Ollama || true
+if (( WITH_MODELS )); then
+  for _ in {1..20}; do curl -fs http://localhost:11434/api/version >/dev/null && break; sleep 1; done
+  for m in "${OLLAMA_MODELS[@]}"; do ollama pull "$m"; done
+else
+  ok "app aberta (usa --models para descarregar: ${OLLAMA_MODELS[*]})"
+fi
+
+# ─── 7. Dotfiles (opcional) ──────────────────────────────────────────────
+link() {   # link <origem no repo> <destino>
+  local src="$ROOT/dotfiles/$1" dst="$2"
+  mkdir -p "$(dirname "$dst")"
+  if [[ -L $dst && "$(readlink "$dst")" == "$src" ]]; then ok "$dst"; return; fi
+  if [[ -e $dst || -L $dst ]]; then
+    mv "$dst" "$dst.backup.$(date +%Y%m%d%H%M%S)"
+    warn "backup de $dst"
+  fi
+  ln -s "$src" "$dst" && ok "$dst → $src"
+}
+
+if (( WITH_DOTFILES )); then
+  step "Dotfiles"
+  link zshrc            "$HOME/.zshrc"
+  link tmux.conf        "$HOME/.tmux.conf"
+  link starship.toml    "$HOME/.config/starship.toml"
+  link gitignore_global "$HOME/.gitignore_global"
+  if [[ ! -f $HOME/.gitconfig ]]; then
+    cp "$ROOT/dotfiles/gitconfig" "$HOME/.gitconfig"
+    warn "$HOME/.gitconfig criado a partir do exemplo — preenche [user]"
+  else
+    ok "$HOME/.gitconfig existente mantido (vê dotfiles/gitconfig para ideias)"
+  fi
+  echo "    Coisas só desta máquina vão para ~/.zshrc.local (não é versionado)."
+fi
+
+step "Concluído"
+echo "    Abre um terminal novo e corre ./scripts/verify.sh"

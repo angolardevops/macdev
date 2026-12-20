@@ -1,0 +1,19 @@
+# macdev — ~/.config/starship.toml
+add_newline = false
+command_timeout = 1000
+
+[cmd_duration]
+min_time = 2000
+
+[directory]
+truncation_length = 4
+truncate_to_repo = true
+
+[git_status]
+disabled = false
+
+[python]
+format = 'via [${symbol}${pyenv_prefix}(${version} )(\($virtualenv\) )]($style)'
+
+[docker_context]
+only_with_files = true

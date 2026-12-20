@@ -1,0 +1,35 @@
+name: odoo20
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo
+      POSTGRES_DB: postgres
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  odoo:
+    image: odoo:20.0
+    depends_on:
+      - db
+    ports:
+      - "127.0.0.1:8069:8069"
+      - "127.0.0.1:8072:8072"   # websocket; só localhost (passwords de exemplo)
+    environment:
+      HOST: db
+      USER: odoo
+      PASSWORD: odoo
+    volumes:
+      - ./addons:/mnt/extra-addons
+      - ./config:/etc/odoo
+      - odoo-data:/var/lib/odoo
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # acesso ao Ollama no host
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  odoo-data:
