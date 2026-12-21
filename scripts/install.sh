@@ -62,7 +62,11 @@ step "Pacotes do Brewfile (pode pedir a password de administrador)"
 if brew bundle check --file="$ROOT/Brewfile" >/dev/null 2>&1; then
   ok "tudo instalado"
 else
-  brew bundle --file="$ROOT/Brewfile"
+  # Uma transferência falhada (rede lenta) não deve impedir o resto da instalação.
+  if ! brew bundle --file="$ROOT/Brewfile"; then
+    warn "alguns pacotes falharam — vê-os com: brew bundle check --file=$ROOT/Brewfile --verbose"
+    warn "e corre este script outra vez no fim"
+  fi
 fi
 
 # ─── 4. Linguagens ───────────────────────────────────────────────────────
@@ -98,14 +102,12 @@ else
 fi
 
 step "Docker Desktop"
-settings="$HOME/Library/Group Containers/group.com.docker/settings-store.json"
-if [[ -f $settings ]]; then
-  engine=$(jq -r '.EngineTypeMac // "desconhecido"' "$settings")
-  if [[ $engine == docker-vmm ]]; then ok "motor: Docker VMM"; else
-    warn "motor: $engine — muda para Docker VMM em Settings → General → Virtual Machine Options"
-  fi
+# Não lemos ~/Library/Group Containers/group.com.docker: o macOS pediria autorização
+# ("aceder a dados de outras apps") e o script ficava parado à espera do clique.
+if docker info >/dev/null 2>&1; then
+  ok "a correr — confirma o motor Docker VMM em Settings → General → Virtual Machine Options"
 else
-  warn "abre o Docker Desktop uma vez (open -a Docker) e aceita os termos"
+  warn "abre o Docker Desktop (open -a Docker), aceita os termos e escolhe Docker VMM"
 fi
 
 # ─── 6. Ollama ───────────────────────────────────────────────────────────

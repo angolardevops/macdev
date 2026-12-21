@@ -38,7 +38,8 @@ check sed       "$HOMEBREW_PREFIX/opt/gnu-sed/libexec/gnubin/sed" --version
 check grep      "$HOMEBREW_PREFIX/opt/grep/libexec/gnubin/grep" --version
 check make      "$HOMEBREW_PREFIX/opt/make/libexec/gnubin/make" --version
 check bash      "$HOMEBREW_PREFIX/bin/bash" --version
-if [[ "$(zsh -ic 'command -v ls' 2>/dev/null)" == *gnubin* || "$(zsh -ic 'ls --version' 2>/dev/null)" == *GNU* ]]; then
+# whence -p ignora aliases (o zshrc faz ls → eza) e mostra o binário que o PATH escolhe
+if [[ "$(zsh -ic 'whence -p sed' 2>/dev/null)" == *gnubin* ]]; then
   row "PATH" "GNU à frente na shell interactiva"
 else
   row "PATH" "! BSD à frente — liga dotfiles/zshrc (./scripts/install.sh --dotfiles)"
@@ -48,8 +49,8 @@ echo; echo "Contentores"
 check docker  docker --version
 if docker info >/dev/null 2>&1; then
   row "  engine" "$(docker info --format '{{.NCPU}} CPUs, {{.MemTotal}} bytes')"
-  s="$HOME/Library/Group Containers/group.com.docker/settings-store.json"
-  [[ -f $s ]] && row "  motor" "$(jq -r '.EngineTypeMac // "?"' "$s")"
+  # O motor (Docker VMM) vê-se em Settings → General; ler o settings-store.json
+  # faria o macOS pedir autorização para aceder aos dados de outra app.
 else
   row "  engine" "! Docker Desktop parado (open -a Docker)"
 fi

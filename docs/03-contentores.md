@@ -19,6 +19,7 @@ Confirma:
 docker info --format 'CPUs={{.NCPU}} Mem={{.MemTotal}} Kernel={{.KernelVersion}}'
 grep EngineTypeMac ~/Library/Group\ Containers/group.com.docker/settings-store.json
 # "EngineTypeMac": "docker-vmm"
+# (o macOS pode pedir para o Terminal "aceder a dados de outras apps": responde na janela)
 ```
 
 ### Limitação: sem Rosetta
