@@ -109,8 +109,13 @@ models yet, and it always keeps a backup.
 
 | Model | Roles in Continue |
 |---|---|
-| `qwen2.5-coder:14b` | `chat`, `edit`, `apply`, `summarize`, `autocomplete` — 8192-token context, temperature 0.2 |
+| `qwen2.5-coder:14b` | `chat`, `edit`, `apply`, `summarize` — 8192-token context, temperature 0.2 |
+| `qwen2.5-coder:1.5b-base` | `autocomplete` — 4096-token context, temperature 0 |
 | `nomic-embed-text` | `embed` — embeddings for codebase search |
+
+Autocomplete gets its own model because it has to be fast (it runs at every pause while you
+type) and because *base* models are trained for *fill-in-the-middle*: completing the code
+between what comes before and after the cursor.
 
 Validated against the schema bundled with Continue 2.0.0 (`config-yaml-schema.json`, in the
 extension's folder). The format changes between versions: if Continue reports a configuration
@@ -124,13 +129,18 @@ error, compare it with your version's schema.
 | `⌘I` | edit the selection with an instruction ("add error handling") |
 | `Tab` | accept an autocomplete suggestion |
 
-Measured on the 24 GB M5 Pro: ~31 tokens/s in chat and ~1 s per autocomplete suggestion, with
-the model using 10 GB (100% GPU) at an 8192 context. The models are the ones from
-[05 — LLM with Ollama](05-llm-ollama.md); Ollama has to be running.
+Measured on the 24 GB M5 Pro, with short suggestions in Python, Go and Rust:
 
-If autocomplete feels slow, use a small model for that role only (e.g.
-`qwen2.5-coder:1.5b-base`, after `ollama pull`): remove `autocomplete` from the 14B's roles and
-add the small model with `roles: [autocomplete]`.
+| | 14B | 1.5B base |
+|---|---|---|
+| Latency per autocomplete suggestion | ~930 ms | **~190 ms** |
+| Memory (`ollama ps`) | 10 GB | 1.2 GB |
+
+Chat runs at ~31 tokens/s on the 14B. Both models stay loaded together (11.2 GB, 100% GPU).
+The models are the ones from [05 — LLM with Ollama](05-llm-ollama.md); Ollama has to be running.
+
+If you'd rather have better suggestions at the cost of speed, move the `autocomplete` role to
+the 14B (and remove the 1.5B model from the configuration).
 
 Codebase search (indexing) is off in `~/.continue/.continuerc.json`
 (`"disableIndexing": true`). Set it to `false` if you want Continue to index the project with

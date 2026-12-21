@@ -30,7 +30,7 @@ If one package fails to download, the script warns you and carries on; run it ag
 |---|---|
 | Languages | Go, Python via [`uv`](https://docs.astral.sh/uv/) (3.12 and 3.15), Rust via `rustup`, Node, `mise` |
 | Containers | Docker Desktop with the **Docker VMM** engine, Podman + Podman Desktop |
-| LLM | Ollama (native, Metal GPU), `llama3.1:8b`, `qwen2.5-coder:14b`, `nomic-embed-text` |
+| LLM | Ollama (native, Metal GPU), `llama3.1:8b`, `qwen2.5-coder:14b`, `qwen2.5-coder:1.5b-base`, `nomic-embed-text`; Continue in VS Code |
 | Odoo | Odoo 20 + PostgreSQL 16 in Docker (`odoo/docker-compose.yml`) |
 | Linux-like CLI | GNU coreutils, findutils, sed, grep, awk, tar, make, bash 5, getopt, `ip` |
 | Modern CLI | starship, fzf, zoxide, ripgrep, fd, bat, eza, delta, lazygit, tmux, neovim, btop, direnv, tldr |
@@ -91,7 +91,7 @@ docs/en/                  the guides (English)
 |---|---|
 | Docker Desktop VM | 6 GB |
 | Podman VM | 4 GB |
-| Ollama + a 14B Q4 model | ~10 GB |
+| Ollama: 14B (chat) + 1.5B (autocomplete) | ~11 GB |
 | macOS + IDE + browser | the rest |
 
 With 16 GB, give Docker 4 GB and stick to 7–8B models. With 32 GB or more, 30B models fit.

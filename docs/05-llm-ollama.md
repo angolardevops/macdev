@@ -21,9 +21,10 @@ dentro de Docker ou Podman corre só no CPU e fica várias vezes mais lento.
 |---|---|---|
 | `nomic-embed-text` | ~0,3 GB | embeddings para pesquisa semântica / RAG |
 | `llama3.1:8b` | ~4,9 GB | uso geral, rápido |
-| `qwen2.5-coder:14b` | ~9 GB | código (completar, explicar, rever) |
+| `qwen2.5-coder:14b` | ~9 GB | código: chat, explicar, rever, editar |
+| `qwen2.5-coder:1.5b-base` | ~1 GB | autocomplete no editor (modelo *base*, treinado para *fill-in-the-middle*) |
 
-São ~14 GB no total. A 3 MB/s demora cerca de 1h20. Se a transferência for interrompida,
+São ~15 GB no total. A 3 MB/s demora cerca de 1h20. Se a transferência for interrompida,
 corre `ollama pull <modelo>` outra vez: retoma onde ficou.
 
 ```bash
@@ -81,7 +82,10 @@ Prompt curto em português, média de duas execuções depois de o modelo estar 
 |---|---|---|---|
 | `llama3.1:8b` | 5,3 GB | 100% GPU | ~58 tokens/s |
 | `qwen2.5-coder:14b` | 9,5 GB | 100% GPU | ~31 tokens/s |
+| `qwen2.5-coder:1.5b-base` | 1,2 GB | 100% GPU | autocomplete: ~190 ms por sugestão (o 14B demora ~930 ms) |
 | `nomic-embed-text` | 0,3 GB | 100% GPU | 768 dimensões, ~0,4 s no primeiro pedido (inclui carregar) |
+
+O 14B (chat) e o 1.5B (autocomplete) ficam carregados ao mesmo tempo: 11,2 GB, tudo na GPU.
 
 O contexto por defeito foi **4096** tokens nos dois modelos de chat. Os teus números vão
 variar com o chip, a RAM livre, o tamanho do prompt e o contexto: mede no teu Mac com `--verbose`.

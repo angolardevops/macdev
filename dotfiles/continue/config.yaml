@@ -5,6 +5,7 @@ version: 1.0.0
 schema: v1
 
 models:
+  # Chat, edições e resumos: modelo grande, melhor qualidade
   - name: Qwen2.5 Coder 14B
     provider: ollama
     model: qwen2.5-coder:14b
@@ -14,10 +15,20 @@ models:
       - edit
       - apply
       - summarize
-      - autocomplete
     defaultCompletionOptions:
       contextLength: 8192
       temperature: 0.2
+
+  # Autocomplete: modelo base pequeno, treinado para fill-in-the-middle e rápido
+  - name: Qwen2.5 Coder 1.5B (autocomplete)
+    provider: ollama
+    model: qwen2.5-coder:1.5b-base
+    apiBase: http://localhost:11434
+    roles:
+      - autocomplete
+    defaultCompletionOptions:
+      contextLength: 4096
+      temperature: 0
 
   - name: Nomic Embed
     provider: ollama

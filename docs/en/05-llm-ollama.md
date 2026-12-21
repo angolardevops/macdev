@@ -21,9 +21,10 @@ Docker or Podman runs on the CPU only and is several times slower.
 |---|---|---|
 | `nomic-embed-text` | ~0.3 GB | embeddings for semantic search / RAG |
 | `llama3.1:8b` | ~4.9 GB | general use, fast |
-| `qwen2.5-coder:14b` | ~9 GB | code (completion, explanation, review) |
+| `qwen2.5-coder:14b` | ~9 GB | code: chat, explanation, review, edits |
+| `qwen2.5-coder:1.5b-base` | ~1 GB | editor autocomplete (a *base* model, trained for *fill-in-the-middle*) |
 
-That's ~14 GB in total. At 3 MB/s it takes about 1h20. If the download is interrupted,
+That's ~15 GB in total. At 3 MB/s it takes about 1h20. If the download is interrupted,
 run `ollama pull <model>` again: it resumes where it stopped.
 
 ```bash
@@ -81,7 +82,10 @@ Short Portuguese prompt, average of two runs after the model was loaded.
 |---|---|---|---|
 | `llama3.1:8b` | 5.3 GB | 100% GPU | ~58 tokens/s |
 | `qwen2.5-coder:14b` | 9.5 GB | 100% GPU | ~31 tokens/s |
+| `qwen2.5-coder:1.5b-base` | 1.2 GB | 100% GPU | autocomplete: ~190 ms per suggestion (the 14B takes ~930 ms) |
 | `nomic-embed-text` | 0.3 GB | 100% GPU | 768 dimensions, ~0.4 s on the first request (includes loading) |
+
+The 14B (chat) and the 1.5B (autocomplete) stay loaded together: 11.2 GB, all on the GPU.
 
 The default context was **4096** tokens for both chat models. Your numbers will vary with
 the chip, free RAM, prompt size and context: measure on your own Mac with `--verbose`.

@@ -16,7 +16,7 @@ WITH_DOTFILES=0
 WITH_MODELS=0
 WITH_VSCODE=0
 PYTHON_VERSIONS=(3.12 3.15)
-OLLAMA_MODELS=(llama3.1:8b qwen2.5-coder:14b nomic-embed-text)
+OLLAMA_MODELS=(llama3.1:8b qwen2.5-coder:14b qwen2.5-coder:1.5b-base nomic-embed-text)
 
 for arg in "$@"; do
   case "$arg" in
@@ -161,7 +161,7 @@ if (( WITH_VSCODE )); then
       mkdir -p "$HOME/.continue"
       [[ -f $cont ]] && cp -p "$cont" "$cont.backup.$(date +%Y%m%d%H%M%S)"
       cp "$ROOT/dotfiles/continue/config.yaml" "$cont"
-      ok "Continue: qwen2.5-coder:14b + nomic-embed-text no Ollama"
+      ok "Continue: qwen2.5-coder 14B (chat) + 1.5B (autocomplete) + nomic-embed-text"
     fi
   fi
 fi

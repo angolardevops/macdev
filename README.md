@@ -57,7 +57,7 @@ docs/                    os guias
 |---|---|
 | Docker Desktop (VM) | 6 GB |
 | Podman (VM) | 4 GB |
-| Ollama + modelo 14B Q4 | ~10 GB |
+| Ollama: 14B (chat) + 1.5B (autocomplete) | ~11 GB |
 | macOS + IDE + browser | o resto |
 
 Com 16 GB, baixa o Docker para 4 GB e usa modelos de 7–8B. Com 32 GB ou mais, cabem modelos de 30B.

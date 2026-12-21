@@ -109,8 +109,13 @@ tiver modelos, e guarda sempre uma cópia de segurança.
 
 | Modelo | Papéis no Continue |
 |---|---|
-| `qwen2.5-coder:14b` | `chat`, `edit`, `apply`, `summarize`, `autocomplete` — contexto de 8192 tokens, temperatura 0.2 |
+| `qwen2.5-coder:14b` | `chat`, `edit`, `apply`, `summarize` — contexto de 8192 tokens, temperatura 0.2 |
+| `qwen2.5-coder:1.5b-base` | `autocomplete` — contexto de 4096 tokens, temperatura 0 |
 | `nomic-embed-text` | `embed` — embeddings para a pesquisa no código |
+
+O autocomplete usa um modelo à parte porque precisa de ser rápido (corre a cada pausa
+enquanto escreves) e porque os modelos *base* são treinados para *fill-in-the-middle*:
+completar o código entre o que está antes e depois do cursor.
 
 Validado contra o schema que vem com o Continue 2.0.0 (`config-yaml-schema.json`, dentro da
 pasta da extensão). O formato muda entre versões: se o Continue mostrar um erro na configuração,
@@ -124,13 +129,18 @@ compara com o schema da tua versão.
 | `⌘I` | editar a selecção com uma instrução ("acrescenta tratamento de erros") |
 | `Tab` | aceitar a sugestão de autocomplete |
 
-Medido no M5 Pro de 24 GB: ~31 tokens/s no chat e ~1 s por sugestão de autocomplete, com o
-modelo a ocupar 10 GB (100% GPU) com contexto de 8192. Os modelos são os de
-[05 — LLM com Ollama](05-llm-ollama.md); o Ollama tem de estar aberto.
+Medido no M5 Pro de 24 GB, com sugestões curtas em Python, Go e Rust:
 
-Se o autocomplete te parecer lento, usa um modelo pequeno só para esse papel (por exemplo
-`qwen2.5-coder:1.5b-base`, depois de `ollama pull`): tira `autocomplete` dos papéis do 14B e
-acrescenta o modelo pequeno com `roles: [autocomplete]`.
+| | 14B | 1.5B base |
+|---|---|---|
+| Latência por sugestão de autocomplete | ~930 ms | **~190 ms** |
+| Memória (`ollama ps`) | 10 GB | 1,2 GB |
+
+O chat corre a ~31 tokens/s no 14B. Os dois modelos ficam carregados ao mesmo tempo (11,2 GB,
+100% GPU). Os modelos são os de [05 — LLM com Ollama](05-llm-ollama.md); o Ollama tem de estar aberto.
+
+Se preferires sugestões melhores à custa de velocidade, passa o papel `autocomplete` para o 14B
+(e tira o modelo 1.5B da configuração).
 
 A pesquisa no código (indexação) vem desligada no `~/.continue/.continuerc.json`
 (`"disableIndexing": true`). Muda para `false` se quiseres que o Continue use o `nomic-embed-text`
