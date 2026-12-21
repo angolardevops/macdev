@@ -142,9 +142,21 @@ O chat corre a ~31 tokens/s no 14B. Os dois modelos ficam carregados ao mesmo te
 Se preferires sugestões melhores à custa de velocidade, passa o papel `autocomplete` para o 14B
 (e tira o modelo 1.5B da configuração).
 
-A pesquisa no código (indexação) vem desligada no `~/.continue/.continuerc.json`
-(`"disableIndexing": true`). Muda para `false` se quiseres que o Continue use o `nomic-embed-text`
-para indexar o projeto.
+### Pesquisa no código (`@codebase`)
+
+O Continue indexa o projeto aberto com o `nomic-embed-text` e guarda o índice em
+`~/.continue/index/`. No chat, escreve `@codebase` antes da pergunta ("@codebase onde é que
+validamos o token?") e o Continue junta à pergunta os excertos de código mais relevantes.
+
+A extensão cria um `~/.continue/.continuerc.json` com `"disableIndexing": true`, que desliga isto.
+O `install.sh --vscode` troca-o pelo [dotfiles/continue/continuerc.json](../dotfiles/continue/continuerc.json)
+(`false`), mas só se ainda for o ficheiro original da extensão. O [config.yaml](../dotfiles/continue/config.yaml)
+declara os providers de contexto (`code`, `docs`, `diff`, `terminal`, `problems`, `folder`, `codebase`).
+
+O Continue só lê o `.continuerc.json` quando a janela arranca. Depois de mudar:
+`⇧⌘P` → *Developer: Reload Window*, ou `⇧⌘P` → *Continue: Rebuild codebase index*.
+A primeira indexação de um projeto grande demora alguns minutos. Pastas no `.gitignore`
+(`node_modules`, `target`, `.venv`) ficam de fora.
 
 ## Sincronizar entre Macs
 

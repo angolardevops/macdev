@@ -142,9 +142,21 @@ The models are the ones from [05 — LLM with Ollama](05-llm-ollama.md); Ollama 
 If you'd rather have better suggestions at the cost of speed, move the `autocomplete` role to
 the 14B (and remove the 1.5B model from the configuration).
 
-Codebase search (indexing) is off in `~/.continue/.continuerc.json`
-(`"disableIndexing": true`). Set it to `false` if you want Continue to index the project with
-`nomic-embed-text`.
+### Codebase search (`@codebase`)
+
+Continue indexes the open project with `nomic-embed-text` and stores the index in
+`~/.continue/index/`. In chat, type `@codebase` before your question ("@codebase where do we
+validate the token?") and Continue adds the most relevant code snippets to it.
+
+The extension creates a `~/.continue/.continuerc.json` with `"disableIndexing": true`, which turns
+this off. `install.sh --vscode` replaces it with [dotfiles/continue/continuerc.json](../../dotfiles/continue/continuerc.json)
+(`false`), but only if it is still the extension's original file. The [config.yaml](../../dotfiles/continue/config.yaml)
+declares the context providers (`code`, `docs`, `diff`, `terminal`, `problems`, `folder`, `codebase`).
+
+Continue only reads `.continuerc.json` when the window starts. After changing it:
+`⇧⌘P` → *Developer: Reload Window*, or `⇧⌘P` → *Continue: Rebuild codebase index*.
+The first index of a large project takes a few minutes. Folders in `.gitignore`
+(`node_modules`, `target`, `.venv`) are skipped.
 
 ## Syncing between Macs
 

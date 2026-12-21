@@ -36,3 +36,13 @@ models:
     apiBase: http://localhost:11434
     roles:
       - embed
+
+# Contexto que podes pedir no chat com @: @codebase usa o índice (embeddings do nomic-embed-text)
+context:
+  - provider: code
+  - provider: docs
+  - provider: diff
+  - provider: terminal
+  - provider: problems
+  - provider: folder
+  - provider: codebase

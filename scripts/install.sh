@@ -163,6 +163,17 @@ if (( WITH_VSCODE )); then
       cp "$ROOT/dotfiles/continue/config.yaml" "$cont"
       ok "Continue: qwen2.5-coder 14B (chat) + 1.5B (autocomplete) + nomic-embed-text"
     fi
+
+    # Indexação do código (@codebase): a extensão cria um .continuerc.json com
+    # {"disableIndexing": true}. Só esse ficheiro (ou nenhum) é substituído.
+    rc="$HOME/.continue/.continuerc.json"
+    if [[ ! -f $rc ]] || jq -e '. == {"disableIndexing": true}' "$rc" >/dev/null 2>&1; then
+      [[ -f $rc ]] && cp -p "$rc" "$rc.backup.$(date +%Y%m%d%H%M%S)"
+      cp "$ROOT/dotfiles/continue/continuerc.json" "$rc"
+      ok "Continue: indexação do código ligada (recarrega a janela do VS Code)"
+    else
+      ok "Continue: .continuerc.json existente mantido"
+    fi
   fi
 fi
 
