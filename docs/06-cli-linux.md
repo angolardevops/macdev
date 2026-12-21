@@ -1,5 +1,7 @@
 # 06 — Linha de comandos como no Linux
 
+**Português** · [English](en/06-linux-cli.md)
+
 O macOS vem com as ferramentas **BSD** (e algumas muito antigas: bash 3.2, make 3.81).
 Scripts e hábitos do Linux usam as versões **GNU**, que têm outras opções. A solução é instalar
 as GNU com o Homebrew e pô-las à frente no PATH.
@@ -25,10 +27,10 @@ done
 path=("$HOMEBREW_PREFIX/opt/gnu-getopt/bin" $path)
 ```
 
-Confirma:
+Confirma (o `whence -p` ignora aliases, como o `ls → eza`):
 
 ```bash
-ls --version | head -1     # ls (GNU coreutils) 9.x
+whence -p sed              # …/gnu-sed/libexec/gnubin/sed
 sed --version | head -1    # sed (GNU sed) 4.x
 make --version | head -1   # GNU Make 4.x
 ```

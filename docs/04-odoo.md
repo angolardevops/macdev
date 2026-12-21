@@ -1,5 +1,7 @@
 # 04 — Odoo 20
 
+**Português** · [English](en/04-odoo.md)
+
 ## Opção A: Docker (recomendado)
 
 A imagem oficial `odoo:20.0` já traz o Python certo, o `wkhtmltopdf` (relatórios PDF) e todas
@@ -15,7 +17,7 @@ Os ficheiros estão em [`odoo/`](../odoo):
 
 | Ficheiro | Para quê |
 |---|---|
-| `docker-compose.yml` | Odoo 20 + PostgreSQL 16, portas 8069 e 8072 |
+| `docker-compose.yml` | Odoo 20 + PostgreSQL 16, portas 8069 e 8072 publicadas só em `127.0.0.1` |
 | `config/odoo.conf` | configuração do servidor (muda o `admin_passwd`!) |
 | `addons/` | os teus módulos — montados em `/mnt/extra-addons` |
 

@@ -1,5 +1,7 @@
 # 05 — LLM local com Ollama
 
+**Português** · [English](en/05-llm-ollama.md)
+
 ## Instalar
 
 ```bash

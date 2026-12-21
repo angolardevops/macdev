@@ -1,5 +1,7 @@
 # 02 — Linguagens
 
+**Português** · [English](en/02-languages.md)
+
 ## Go
 
 ```bash
@@ -76,7 +78,7 @@ mise use node@22       # escreve .mise.toml no projeto
 mise use -g node@lts   # versão global
 ```
 
-E acrescenta ao `~/.zshrc`: `eval "$(mise activate zsh)"`.
+E acrescenta ao `~/.zshrc`: `eval "$(mise activate zsh)"` (o [zshrc](../dotfiles/zshrc) deste repositório já o faz).
 
 ## VS Code — extensões recomendadas
 

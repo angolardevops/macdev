@@ -8,9 +8,6 @@ that behaves like **Linux** (GNU tools, a productive shell, tmux, fzf…).
 
 Tested on macOS 26 (Tahoe), Apple Silicon, 24 GB RAM.
 
-> The detailed guides in [`docs/`](docs) are written in Portuguese. Commands, file names and
-> code blocks are language-neutral, so they are easy to follow with a browser translator.
-
 ## Quick start
 
 ```bash
@@ -40,19 +37,21 @@ If one package fails to download, the script warns you and carries on; run it ag
 
 Everything is listed in the [Brewfile](Brewfile).
 
-## Guides (Portuguese)
+## Guides
 
 | Guide | Covers |
 |---|---|
-| [01 — Base](docs/01-base.md) | Xcode CLT, Homebrew, Git, SSH keys, `gh` |
-| [02 — Languages](docs/02-linguagens.md) | Go, Python with `uv`, Rust with `rustup`, Node |
-| [03 — Containers](docs/03-contentores.md) | Docker Desktop with Docker VMM, Podman, running both side by side |
-| [04 — Odoo](docs/04-odoo.md) | Odoo 20 in Docker (recommended) and native |
-| [05 — LLM with Ollama](docs/05-llm-ollama.md) | models that fit in RAM, GPU check, API, configuration |
-| [06 — Linux-like CLI](docs/06-cli-linux.md) | GNU tools first in `PATH`, BSD ↔ GNU differences table |
-| [07 — Productivity](docs/07-produtividade.md) | zsh, starship, fzf, zoxide, tmux, shortcuts, window management |
-| [08 — macOS tweaks](docs/08-macos-defaults.md) | useful `defaults write` settings for developers |
-| [Troubleshooting](docs/troubleshooting.md) | common errors and fixes |
+| [01 — Base](docs/en/01-base.md) | Xcode CLT, Homebrew, Git, SSH keys, `gh` |
+| [02 — Languages](docs/en/02-languages.md) | Go, Python with `uv`, Rust with `rustup`, Node |
+| [03 — Containers](docs/en/03-containers.md) | Docker Desktop with Docker VMM, Podman, running both side by side |
+| [04 — Odoo](docs/en/04-odoo.md) | Odoo 20 in Docker (recommended) and native |
+| [05 — LLM with Ollama](docs/en/05-llm-ollama.md) | models that fit in RAM, GPU check, API, configuration |
+| [06 — Linux-like CLI](docs/en/06-linux-cli.md) | GNU tools first in `PATH`, BSD ↔ GNU differences table |
+| [07 — Productivity](docs/en/07-productivity.md) | zsh, starship, fzf, zoxide, tmux, shortcuts, window management |
+| [08 — macOS tweaks](docs/en/08-macos-defaults.md) | useful `defaults write` settings for developers |
+| [Troubleshooting](docs/en/troubleshooting.md) | common errors and fixes |
+
+The Portuguese originals are in [`docs/`](docs); every guide links to its translation.
 
 ## Key decisions
 
@@ -79,7 +78,8 @@ scripts/verify.sh         shows versions and service status; exits 1 if somethin
 scripts/macos-defaults.sh macOS tweaks (optional — read it before running)
 dotfiles/                 zshrc, tmux.conf, starship.toml, example gitconfig, global gitignore
 odoo/                     Odoo 20 + PostgreSQL 16 docker-compose
-docs/                     the guides
+docs/                     the guides (Portuguese)
+docs/en/                  the guides (English)
 ```
 
 ## Memory budget (24 GB)

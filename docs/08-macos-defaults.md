@@ -1,5 +1,7 @@
 # 08 — Ajustes do macOS
 
+**Português** · [English](en/08-macos-defaults.md)
+
 O [scripts/macos-defaults.sh](../scripts/macos-defaults.sh) aplica estes ajustes. Lê-o antes
 de o correr e comenta o que não quiseres. Todos se revertem com `defaults delete <domínio> <chave>`.
 

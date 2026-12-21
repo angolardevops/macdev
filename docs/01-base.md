@@ -1,5 +1,7 @@
 # 01 — Base
 
+**Português** · [English](en/01-base.md)
+
 ## Xcode Command Line Tools
 
 Dão o compilador (clang), o `git` da Apple e os headers do sistema. Quase tudo depende deles.
@@ -48,6 +50,9 @@ git config --global init.defaultBranch main
 git config --global pull.rebase true
 git config --global core.pager delta
 ```
+
+Para o teu email real não aparecer em commits públicos, usa o endereço `noreply` do GitHub
+(github.com → Settings → Emails: `<id>+<utilizador>@users.noreply.github.com`).
 
 Há um exemplo completo em [dotfiles/gitconfig](../dotfiles/gitconfig).
 

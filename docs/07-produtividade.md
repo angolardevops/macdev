@@ -1,5 +1,7 @@
 # 07 — Produtividade
 
+**Português** · [English](en/07-productivity.md)
+
 ## Terminal
 
 [Ghostty](https://ghostty.org) (rápido, GPU) ou [iTerm2](https://iterm2.com). Usa uma Nerd Font

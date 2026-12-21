@@ -1,9 +1,21 @@
 # Resolução de problemas
 
+**Português** · [English](en/troubleshooting.md)
+
 ### `brew bundle` fica parado em `Password:`
 
 Alguns casks (Docker Desktop, etc.) precisam de privilégios de administrador. Escreve a tua
 password no terminal onde o comando está a correr.
+
+### Um pacote do Brewfile falha a transferência
+
+Com a rede lenta, uma transferência pode falhar (`Installing mise has failed!`). O `install.sh`
+avisa e continua. Vê o que falta e corre-o outra vez:
+
+```bash
+brew bundle check --file=Brewfile --verbose
+./scripts/install.sh
+```
 
 ### `docker: Cannot connect to the Docker daemon`
 
