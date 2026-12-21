@@ -71,3 +71,34 @@ btop                        # ver quem está a usar
 podman machine stop         # liberta ~4 GB
 ollama stop <modelo>        # descarrega o modelo
 ```
+
+### Extensões do VS Code não arrancam (Continue, linguagens)
+
+A pasta está em **Modo Restrito**: aparece "Restricted Mode" no canto inferior esquerdo e as
+extensões que não declaram suporte a pastas não confiáveis ficam desligadas. Carrega nesse
+indicador → **Trust**. A página tem de passar a dizer "You trust this folder". Confiar no autor
+de uma extensão é outro aviso e não resolve isto.
+
+Se instalaste extensões com `code --install-extension` com o VS Code aberto, fecha a app com
+⌘Q (fechar a janela não chega) e volta a abri-la.
+
+### Extensão não encontra um binário (`spawn <nome> ENOENT`)
+
+Uma app aberta pelo Dock ou pelo Finder não lê o `~/.zshrc` nem o `~/.zshrc.local`, por isso
+não vê o PATH que lá defines. Põe o caminho absoluto nas definições da extensão, por exemplo
+`"<extensão>.path": "/Users/<tu>/.local/bin/<binário>"`, e recarrega a janela
+(⇧⌘P → **Developer: Reload Window**).
+
+### O índice do Continue não tem vectores
+
+Se a pesquisa do `@codebase` só encontra texto exacto, confirma qual é o modelo de embeddings
+escolhido. O Continue guarda essa escolha em `~/.continue/index/globalContext.json` e pode ter
+ficado com "Transformers.js (Built-In)" em vez do modelo do `config.yaml`:
+
+```bash
+jq '.selectedModelsByProfileId[].embed' ~/.continue/index/globalContext.json
+```
+
+Escolhe o Nomic Embed no seletor de modelos do Continue, ou corrige o ficheiro com o VS Code
+fechado, e reabre. Com a indexação a correr, o `ollama ps` mostra o `nomic-embed-text` e a pasta
+`~/.continue/index/lancedb` cresce.

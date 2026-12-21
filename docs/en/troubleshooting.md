@@ -71,3 +71,34 @@ btop                        # see who is using it
 podman machine stop         # frees ~4 GB
 ollama stop <model>         # unloads the model
 ```
+
+### VS Code extensions don't start (Continue, languages)
+
+The folder is in **Restricted Mode**: "Restricted Mode" shows in the bottom-left corner and
+extensions that don't declare support for untrusted folders stay off. Click that indicator →
+**Trust**. The page must change to "You trust this folder". Trusting an extension's publisher
+is a different prompt and doesn't fix this.
+
+If you installed extensions with `code --install-extension` while VS Code was open, quit the
+app with ⌘Q (closing the window isn't enough) and open it again.
+
+### An extension can't find a binary (`spawn <name> ENOENT`)
+
+An app opened from the Dock or Finder doesn't read `~/.zshrc` or `~/.zshrc.local`, so it doesn't
+see the PATH you set there. Put the absolute path in the extension's settings, for example
+`"<extension>.path": "/Users/<you>/.local/bin/<binary>"`, and reload the window
+(⇧⌘P → **Developer: Reload Window**).
+
+### The Continue index has no vectors
+
+If `@codebase` search only finds exact text, check which embeddings model is selected. Continue
+stores that choice in `~/.continue/index/globalContext.json` and may have kept
+"Transformers.js (Built-In)" instead of the model in `config.yaml`:
+
+```bash
+jq '.selectedModelsByProfileId[].embed' ~/.continue/index/globalContext.json
+```
+
+Pick Nomic Embed in Continue's model selector, or fix the file with VS Code closed, and reopen.
+While indexing runs, `ollama ps` shows `nomic-embed-text` and the `~/.continue/index/lancedb`
+folder grows.
