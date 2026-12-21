@@ -56,8 +56,8 @@ ollama ps
 ```
 
 ```
-NAME           ID      SIZE     PROCESSOR    CONTEXT    RUNNER    UNTIL
-llama3.1:8b    …       …        100% GPU     …          …         4 minutes from now
+NAME           ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL
+llama3.1:8b    46e0c10c039e    5.3 GB    100% GPU     4096       llamacpp    4 minutes from now
 ```
 
 A coluna **PROCESSOR** tem de dizer `100% GPU`. Se disser `CPU` ou uma mistura (`30%/70% CPU/GPU`),
@@ -71,6 +71,20 @@ ollama run llama3.1:8b --verbose "Explica o que é um mutex em 3 frases."
 
 No fim aparece `eval rate: NN tokens/s` (velocidade de geração) e `prompt eval rate`
 (velocidade a ler o prompt). Acima de ~15 tokens/s é confortável para conversar.
+
+### Resultados medidos (M5 Pro, 24 GB, Ollama 0.40.25)
+
+Medido em dezembro de 2026, com o Docker (6 GB) e o Podman (4 GB) a correr ao mesmo tempo.
+Prompt curto em português, média de duas execuções depois de o modelo estar carregado.
+
+| Modelo | Memória (`ollama ps`) | Onde corre | Geração |
+|---|---|---|---|
+| `llama3.1:8b` | 5,3 GB | 100% GPU | ~58 tokens/s |
+| `qwen2.5-coder:14b` | 9,5 GB | 100% GPU | ~31 tokens/s |
+| `nomic-embed-text` | 0,3 GB | 100% GPU | 768 dimensões, ~0,4 s no primeiro pedido (inclui carregar) |
+
+O contexto por defeito foi **4096** tokens nos dois modelos de chat. Os teus números vão
+variar com o chip, a RAM livre, o tamanho do prompt e o contexto: mede no teu Mac com `--verbose`.
 
 ## Usar
 
