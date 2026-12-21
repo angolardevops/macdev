@@ -5,15 +5,36 @@
 ```bash
 brew install --cask ollama-app
 open -a Ollama          # fica na barra de menus e serve a API em localhost:11434
+curl -s http://localhost:11434/api/version
 ```
 
 Corre o Ollama **nativo**. No macOS, os contentores não têm acesso à GPU (Metal): um modelo
 dentro de Docker ou Podman corre só no CPU e fica várias vezes mais lento.
 
-## Que modelos cabem
+## Modelos
 
-No Apple Silicon a memória é partilhada entre CPU e GPU. Regra prática para modelos em Q4:
-**~0,6 GB por mil milhões de parâmetros**, mais o contexto.
+### Os que o `install.sh --models` descarrega
+
+| Modelo | Tamanho em disco | Para quê |
+|---|---|---|
+| `nomic-embed-text` | ~0,3 GB | embeddings para pesquisa semântica / RAG |
+| `llama3.1:8b` | ~4,9 GB | uso geral, rápido |
+| `qwen2.5-coder:14b` | ~9 GB | código (completar, explicar, rever) |
+
+São ~14 GB no total. A 3 MB/s demora cerca de 1h20. Se a transferência for interrompida,
+corre `ollama pull <modelo>` outra vez: retoma onde ficou.
+
+```bash
+./scripts/install.sh --models        # descarrega os três
+ollama pull llama3.1:8b              # ou um de cada vez
+```
+
+Para mudar a lista, edita `OLLAMA_MODELS` no início de [scripts/install.sh](../scripts/install.sh).
+
+### Que tamanhos cabem na tua RAM
+
+No Apple Silicon a memória é partilhada entre CPU e GPU. Regra prática para modelos em Q4
+(a quantização por defeito do Ollama): **~0,6 GB por mil milhões de parâmetros**, mais o contexto.
 
 | RAM do Mac | Confortável | No limite (fecha o resto) |
 |---|---|---|
@@ -22,46 +43,115 @@ No Apple Silicon a memória é partilhada entre CPU e GPU. Regra prática para m
 | 32 GB | 14–30B | 32B |
 | 64 GB+ | 30–70B | 70B |
 
+Lembra-te de que as VMs do Docker (6 GB) e do Podman (4 GB) também gastam desta memória.
+Com 24 GB e as duas ligadas, fica-te um 14B; para um modelo maior, pára-as primeiro.
+
+## Confirmar que corre na GPU
+
 ```bash
-ollama pull qwen2.5-coder:14b     # código
-ollama pull llama3.1:8b           # geral
-ollama pull nomic-embed-text      # embeddings para RAG
-ollama list
-ollama ps                         # o que está carregado e quanta memória usa
+ollama run llama3.1:8b "olá" >/dev/null
+ollama ps
 ```
+
+```
+NAME           ID      SIZE     PROCESSOR    CONTEXT    RUNNER    UNTIL
+llama3.1:8b    …       …        100% GPU     …          …         4 minutes from now
+```
+
+A coluna **PROCESSOR** tem de dizer `100% GPU`. Se disser `CPU` ou uma mistura (`30%/70% CPU/GPU`),
+o modelo não coube na memória da GPU: usa um modelo mais pequeno, reduz o contexto ou fecha as VMs.
+
+### Medir a velocidade
+
+```bash
+ollama run llama3.1:8b --verbose "Explica o que é um mutex em 3 frases."
+```
+
+No fim aparece `eval rate: NN tokens/s` (velocidade de geração) e `prompt eval rate`
+(velocidade a ler o prompt). Acima de ~15 tokens/s é confortável para conversar.
 
 ## Usar
 
+### CLI
+
 ```bash
-ollama run qwen2.5-coder:14b "explica este erro: ..."
-curl http://localhost:11434/api/generate -d '{"model":"llama3.1:8b","prompt":"Olá","stream":false}'
+ollama run qwen2.5-coder:14b                       # conversa interactiva (/bye para sair)
+ollama run qwen2.5-coder:14b "revê: $(cat main.go)"
+git diff | ollama run qwen2.5-coder:14b "escreve uma mensagem de commit para este diff"
 ```
 
-Também há uma API compatível com OpenAI em `http://localhost:11434/v1`, por isso a maioria
-das bibliotecas funciona mudando só o `base_url`:
+### API REST
+
+```bash
+curl http://localhost:11434/api/generate -d '{"model":"llama3.1:8b","prompt":"Olá","stream":false}'
+curl http://localhost:11434/api/embed -d '{"model":"nomic-embed-text","input":"texto a indexar"}'
+```
+
+### Python (API compatível com OpenAI)
+
+O Ollama expõe `http://localhost:11434/v1` com a mesma forma da API da OpenAI, por isso a
+maioria das bibliotecas funciona mudando só o `base_url`:
+
+```bash
+uv init llm-teste && cd llm-teste && uv add openai
+```
 
 ```python
 from openai import OpenAI
-client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
-r = client.chat.completions.create(model="llama3.1:8b",
-                                   messages=[{"role": "user", "content": "Olá"}])
+
+client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")  # a chave é ignorada
+r = client.chat.completions.create(
+    model="llama3.1:8b",
+    messages=[{"role": "user", "content": "Olá"}],
+)
 print(r.choices[0].message.content)
 ```
 
-## A partir de contentores
+Também há a biblioteca oficial: `uv add ollama` → `ollama.chat(model=..., messages=[...])`.
+
+### A partir de contentores (ex.: Odoo)
 
 | Runtime | Endereço do Ollama |
 |---|---|
 | Docker Desktop | `http://host.docker.internal:11434` |
 | Podman | `http://host.containers.internal:11434` |
 
+O [odoo/docker-compose.yml](../odoo/docker-compose.yml) já mapeia `host.docker.internal`.
+
 ## Configuração
 
-A app lê variáveis de ambiente definidas com `launchctl` (reinicia a app depois):
+A app do Ollama lê variáveis definidas com `launchctl`. Depois de as mudar, sai da app
+(barra de menus → Quit Ollama) e abre-a outra vez.
+
+| Variável | Para quê | Exemplo |
+|---|---|---|
+| `OLLAMA_KEEP_ALIVE` | quanto tempo o modelo fica carregado (defeito 5m) | `30m` |
+| `OLLAMA_CONTEXT_LENGTH` | contexto por defeito (mais contexto = mais memória) | `8192` |
+| `OLLAMA_MAX_LOADED_MODELS` | quantos modelos ao mesmo tempo na GPU | `1` |
+| `OLLAMA_FLASH_ATTENTION` | atenção mais eficiente em memória | `1` |
+| `OLLAMA_KV_CACHE_TYPE` | quantizar a cache K/V (com flash attention) | `q8_0` |
+| `OLLAMA_MODELS` | pasta dos modelos (ex.: disco externo) | `/Volumes/SSD/ollama` |
+| `OLLAMA_HOST` | onde escuta (defeito `127.0.0.1:11434`) | só muda se quiseres expor na rede |
 
 ```bash
-launchctl setenv OLLAMA_KEEP_ALIVE 30m        # quanto tempo o modelo fica em memória
-launchctl setenv OLLAMA_HOST 0.0.0.0:11434    # só se quiseres expor na rede local
+launchctl setenv OLLAMA_KEEP_ALIVE 30m
+launchctl setenv OLLAMA_FLASH_ATTENTION 1
+launchctl getenv OLLAMA_KEEP_ALIVE
 ```
 
-Os modelos ficam em `~/.ollama/models` (podem ocupar dezenas de GB): `ollama rm <modelo>` para limpar.
+O `launchctl setenv` não sobrevive a um reinício do Mac. Para ser permanente, põe as linhas
+no `~/.zshrc.local` e abre o Ollama a partir do terminal, ou cria um LaunchAgent.
+
+Não mudes o `OLLAMA_HOST` para `0.0.0.0` sem necessidade: a API não tem autenticação, e
+qualquer pessoa na tua rede passaria a poder usar (e descarregar modelos para) o teu Mac.
+
+## Gerir modelos e espaço
+
+```bash
+ollama list                 # modelos instalados e tamanho
+ollama show llama3.1:8b     # parâmetros, quantização, contexto máximo, licença
+ollama ps                   # carregados agora e quanta memória usam
+ollama stop llama3.1:8b     # descarrega da memória já
+ollama rm llama3.1:8b       # apaga do disco
+du -sh ~/.ollama/models
+```
