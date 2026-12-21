@@ -103,18 +103,38 @@ a equipa fica com as mesmas versões das ferramentas. Para usar o Podman em vez 
 ## LLM local no editor (Continue + Ollama)
 
 O [Continue](https://docs.continue.dev) liga o editor ao Ollama sem mandar código para fora do Mac.
-Depois de instalar a extensão, abre a configuração do Continue (ícone do Continue na barra
-lateral → definições) e acrescenta um modelo com o provider `ollama`, por exemplo:
+O `./scripts/install.sh --vscode` instala a extensão e copia [dotfiles/continue/config.yaml](../dotfiles/continue/config.yaml)
+para `~/.continue/config.yaml`. Só o faz se ainda não tiveres configuração ou se ela ainda não
+tiver modelos, e guarda sempre uma cópia de segurança.
 
-```yaml
-models:
-  - name: Qwen Coder 14B
-    provider: ollama
-    model: qwen2.5-coder:14b
-```
+| Modelo | Papéis no Continue |
+|---|---|
+| `qwen2.5-coder:14b` | `chat`, `edit`, `apply`, `summarize`, `autocomplete` — contexto de 8192 tokens, temperatura 0.2 |
+| `nomic-embed-text` | `embed` — embeddings para a pesquisa no código |
 
-O formato da configuração muda entre versões do Continue: confirma na documentação dele.
-Os modelos são os de [05 — LLM com Ollama](05-llm-ollama.md).
+Validado contra o schema que vem com o Continue 2.0.0 (`config-yaml-schema.json`, dentro da
+pasta da extensão). O formato muda entre versões: se o Continue mostrar um erro na configuração,
+compara com o schema da tua versão.
+
+### Usar
+
+| Atalho | Acção |
+|---|---|
+| `⌘L` | abrir o chat com a selecção actual |
+| `⌘I` | editar a selecção com uma instrução ("acrescenta tratamento de erros") |
+| `Tab` | aceitar a sugestão de autocomplete |
+
+Medido no M5 Pro de 24 GB: ~31 tokens/s no chat e ~1 s por sugestão de autocomplete, com o
+modelo a ocupar 10 GB (100% GPU) com contexto de 8192. Os modelos são os de
+[05 — LLM com Ollama](05-llm-ollama.md); o Ollama tem de estar aberto.
+
+Se o autocomplete te parecer lento, usa um modelo pequeno só para esse papel (por exemplo
+`qwen2.5-coder:1.5b-base`, depois de `ollama pull`): tira `autocomplete` dos papéis do 14B e
+acrescenta o modelo pequeno com `roles: [autocomplete]`.
+
+A pesquisa no código (indexação) vem desligada no `~/.continue/.continuerc.json`
+(`"disableIndexing": true`). Muda para `false` se quiseres que o Continue use o `nomic-embed-text`
+para indexar o projeto.
 
 ## Sincronizar entre Macs
 

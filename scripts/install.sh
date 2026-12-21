@@ -151,6 +151,18 @@ if (( WITH_VSCODE )); then
       cp "$ROOT/dotfiles/vscode/settings.json" "$user_dir/settings.json"
       ok "settings.json copiado"
     fi
+
+    # Continue: só substitui uma configuração inexistente ou ainda sem modelos
+    # (a que a extensão cria ao arrancar tem "models: []"), sempre com backup.
+    cont="$HOME/.continue/config.yaml"
+    if [[ -f $cont ]] && ! grep -qE '^models:[[:space:]]*\[\][[:space:]]*$' "$cont"; then
+      ok "Continue: configuração existente mantida (vê dotfiles/continue/config.yaml)"
+    else
+      mkdir -p "$HOME/.continue"
+      [[ -f $cont ]] && cp -p "$cont" "$cont.backup.$(date +%Y%m%d%H%M%S)"
+      cp "$ROOT/dotfiles/continue/config.yaml" "$cont"
+      ok "Continue: qwen2.5-coder:14b + nomic-embed-text no Ollama"
+    fi
   fi
 fi
 

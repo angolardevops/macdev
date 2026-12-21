@@ -103,18 +103,38 @@ whole team gets the same tool versions. To use Podman instead of Docker:
 ## Local LLM in the editor (Continue + Ollama)
 
 [Continue](https://docs.continue.dev) connects the editor to Ollama without sending code off your Mac.
-After installing the extension, open Continue's configuration (Continue icon in the sidebar →
-settings) and add a model with the `ollama` provider, for example:
+`./scripts/install.sh --vscode` installs the extension and copies [dotfiles/continue/config.yaml](../../dotfiles/continue/config.yaml)
+to `~/.continue/config.yaml`. It only does so if you have no configuration yet or it has no
+models yet, and it always keeps a backup.
 
-```yaml
-models:
-  - name: Qwen Coder 14B
-    provider: ollama
-    model: qwen2.5-coder:14b
-```
+| Model | Roles in Continue |
+|---|---|
+| `qwen2.5-coder:14b` | `chat`, `edit`, `apply`, `summarize`, `autocomplete` — 8192-token context, temperature 0.2 |
+| `nomic-embed-text` | `embed` — embeddings for codebase search |
 
-The configuration format changes between Continue versions: check its documentation.
-The models are the ones from [05 — LLM with Ollama](05-llm-ollama.md).
+Validated against the schema bundled with Continue 2.0.0 (`config-yaml-schema.json`, in the
+extension's folder). The format changes between versions: if Continue reports a configuration
+error, compare it with your version's schema.
+
+### Usage
+
+| Shortcut | Action |
+|---|---|
+| `⌘L` | open chat with the current selection |
+| `⌘I` | edit the selection with an instruction ("add error handling") |
+| `Tab` | accept an autocomplete suggestion |
+
+Measured on the 24 GB M5 Pro: ~31 tokens/s in chat and ~1 s per autocomplete suggestion, with
+the model using 10 GB (100% GPU) at an 8192 context. The models are the ones from
+[05 — LLM with Ollama](05-llm-ollama.md); Ollama has to be running.
+
+If autocomplete feels slow, use a small model for that role only (e.g.
+`qwen2.5-coder:1.5b-base`, after `ollama pull`): remove `autocomplete` from the 14B's roles and
+add the small model with `roles: [autocomplete]`.
+
+Codebase search (indexing) is off in `~/.continue/.continuerc.json`
+(`"disableIndexing": true`). Set it to `false` if you want Continue to index the project with
+`nomic-embed-text`.
 
 ## Syncing between Macs
 
