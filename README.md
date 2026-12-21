@@ -1,5 +1,7 @@
 # macdev
 
+**Português** · [English](README.en.md)
+
 Preparar um Mac com Apple Silicon para desenvolvimento em **Go, Python, Rust, Odoo e LLMs locais**,
 com **Docker Desktop (Docker VMM)**, **Podman Desktop** e **Ollama**, e com uma linha de comandos
 que se comporta como a de um **Linux** (ferramentas GNU, shell produtiva, tmux, fzf…).
