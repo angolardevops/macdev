@@ -80,12 +80,7 @@ mise use -g node@lts   # global version
 
 And add to `~/.zshrc`: `eval "$(mise activate zsh)"` (the bundled [zshrc](../../dotfiles/zshrc) already does).
 
-## VS Code — recommended extensions
+## Editor
 
-```bash
-code --install-extension golang.go
-code --install-extension ms-python.python
-code --install-extension charliermarsh.ruff
-code --install-extension rust-lang.rust-analyzer
-code --install-extension ms-azuretools.vscode-docker
-```
+Extensions, settings and debug configurations for Go, Python, Rust and Odoo are in
+[09 — VS Code](09-vscode.md). Install everything with `./scripts/install.sh --vscode`.

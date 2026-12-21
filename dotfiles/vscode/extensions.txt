@@ -1,0 +1,32 @@
+# macdev — extensões do VS Code (uma por linha; # para comentários)
+# Instalar: ./scripts/install.sh --vscode
+
+# Go
+golang.go
+
+# Python
+ms-python.python
+ms-python.debugpy
+charliermarsh.ruff
+
+# Rust
+rust-lang.rust-analyzer
+vadimcn.vscode-lldb
+tamasfe.even-better-toml
+
+# Odoo
+odoo.odoo
+
+# Contentores (Docker e Podman) e Dev Containers
+ms-azuretools.vscode-containers
+ms-vscode-remote.remote-containers
+
+# Geral
+redhat.vscode-yaml
+editorconfig.editorconfig
+usernamehw.errorlens
+mikestead.dotenv
+github.vscode-github-actions
+
+# LLM local (Ollama)
+continue.continue

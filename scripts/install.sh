@@ -4,6 +4,7 @@
 #   ./scripts/install.sh               Homebrew + Brewfile + linguagens + Podman
 #   ./scripts/install.sh --dotfiles    também liga os dotfiles (com backup)
 #   ./scripts/install.sh --models      também descarrega modelos do Ollama
+#   ./scripts/install.sh --vscode      também instala extensões e definições do VS Code
 #   ./scripts/install.sh --help
 #
 # Pode correr-se várias vezes: cada passo verifica primeiro se já está feito.
@@ -13,6 +14,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WITH_DOTFILES=0
 WITH_MODELS=0
+WITH_VSCODE=0
 PYTHON_VERSIONS=(3.12 3.15)
 OLLAMA_MODELS=(llama3.1:8b qwen2.5-coder:14b nomic-embed-text)
 
@@ -20,7 +22,8 @@ for arg in "$@"; do
   case "$arg" in
     --dotfiles) WITH_DOTFILES=1 ;;
     --models)   WITH_MODELS=1 ;;
-    -h|--help)  sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --vscode)   WITH_VSCODE=1 ;;
+    -h|--help)  sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "opção desconhecida: $arg" >&2; exit 2 ;;
   esac
 done
@@ -120,7 +123,38 @@ else
   ok "app aberta (usa --models para descarregar: ${OLLAMA_MODELS[*]})"
 fi
 
-# ─── 7. Dotfiles (opcional) ──────────────────────────────────────────────
+# ─── 7. VS Code (opcional) ───────────────────────────────────────────────
+if (( WITH_VSCODE )); then
+  step "VS Code"
+  if ! command -v code >/dev/null 2>&1; then
+    warn "comando 'code' não encontrado — instala o VS Code (brew install --cask visual-studio-code)"
+  else
+    installed=$(code --list-extensions 2>/dev/null | tr '[:upper:]' '[:lower:]')
+    while read -r ext; do
+      ext=${ext%%#*}; ext=${ext//[[:space:]]/}
+      [[ -z $ext ]] && continue
+      # tr em vez de ${ext,,}: num Mac novo o script corre no bash 3.2 da Apple
+      if grep -qxF "$(tr '[:upper:]' '[:lower:]' <<<"$ext")" <<<"$installed"; then
+        ok "$ext"
+      elif code --install-extension "$ext" >/dev/null 2>&1; then
+        ok "$ext (instalada)"
+      else
+        warn "$ext falhou — tenta: code --install-extension $ext"
+      fi
+    done < "$ROOT/dotfiles/vscode/extensions.txt"
+
+    user_dir="$HOME/Library/Application Support/Code/User"
+    if [[ -f "$user_dir/settings.json" ]]; then
+      ok "settings.json existente mantido (vê dotfiles/vscode/settings.json para ideias)"
+    else
+      mkdir -p "$user_dir"
+      cp "$ROOT/dotfiles/vscode/settings.json" "$user_dir/settings.json"
+      ok "settings.json copiado"
+    fi
+  fi
+fi
+
+# ─── 8. Dotfiles (opcional) ──────────────────────────────────────────────
 link() {   # link <origem no repo> <destino>
   local src="$ROOT/dotfiles/$1" dst="$2"
   mkdir -p "$(dirname "$dst")"

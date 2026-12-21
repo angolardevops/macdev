@@ -1,0 +1,60 @@
+// macdev — exemplo de settings.json do VS Code
+// Local: ~/Library/Application Support/Code/User/settings.json
+// O install.sh --vscode só o copia se ainda não tiveres um settings.json.
+{
+  // ─── Editor ────────────────────────────────────────────────────────────
+  "editor.fontFamily": "JetBrainsMono Nerd Font",
+  "editor.fontSize": 14,
+  "editor.fontLigatures": true,
+  "editor.formatOnSave": true,
+  "editor.rulers": [100],
+  "editor.minimap.enabled": false,
+  "editor.bracketPairColorization.enabled": true,
+  "editor.inlineSuggest.enabled": true,
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+  "files.trimFinalNewlines": true,
+
+  // Não vigiar pastas enormes (menos CPU e bateria)
+  "files.watcherExclude": {
+    "**/.git/objects/**": true,
+    "**/node_modules/**": true,
+    "**/.venv/**": true,
+    "**/target/**": true
+  },
+
+  // ─── Terminal integrado ────────────────────────────────────────────────
+  "terminal.integrated.fontFamily": "JetBrainsMono Nerd Font",
+  "terminal.integrated.defaultProfile.osx": "zsh",
+  "terminal.integrated.macOptionIsMeta": true,
+
+  // ─── Python ────────────────────────────────────────────────────────────
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.codeActionsOnSave": {
+      "source.organizeImports": "explicit",
+      "source.fixAll": "explicit"
+    }
+  },
+  "python.terminal.activateEnvironment": true,
+
+  // ─── Go ────────────────────────────────────────────────────────────────
+  "go.toolsManagement.autoUpdate": true,
+  "[go]": {
+    "editor.defaultFormatter": "golang.go"
+  },
+
+  // ─── Rust ──────────────────────────────────────────────────────────────
+  "rust-analyzer.check.command": "clippy",
+  "[rust]": {
+    "editor.defaultFormatter": "rust-lang.rust-analyzer"
+  },
+
+  // ─── Git ───────────────────────────────────────────────────────────────
+  "git.autofetch": true,
+  "git.confirmSync": false,
+  "diffEditor.ignoreTrimWhitespace": false,
+
+  // ─── Privacidade ───────────────────────────────────────────────────────
+  "telemetry.telemetryLevel": "off"
+}

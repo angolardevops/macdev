@@ -1,0 +1,48 @@
+// macdev — exemplos de configurações de debug (.vscode/launch.json num projeto)
+// Copia só as entradas de que precisas para o .vscode/launch.json do teu projeto.
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // Go: corre o pacote do ficheiro aberto
+      "name": "Go: pacote actual",
+      "type": "go",
+      "request": "launch",
+      "mode": "auto",
+      "program": "${fileDirname}"
+    },
+    {
+      // Python: ficheiro aberto, com o venv do projeto (.venv)
+      "name": "Python: ficheiro actual",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${file}",
+      "console": "integratedTerminal"
+    },
+    {
+      // Rust: compila com cargo e arranca no CodeLLDB
+      "name": "Rust: cargo run",
+      "type": "lldb",
+      "request": "launch",
+      "cargo": { "args": ["build"] },
+      "args": []
+    },
+    {
+      // Odoo 20 nativo (docs/04-odoo.md, opção B), com os módulos desta pasta.
+      // --dev=xml recarrega as vistas; não uses --dev=all aqui: o "reload"
+      // reinicia o processo e desliga o debugger.
+      "name": "Odoo 20",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${env:HOME}/src/odoo20/odoo-bin",
+      "python": "${env:HOME}/src/odoo20/.venv/bin/python",
+      "args": [
+        "-d", "dev",
+        "--addons-path=${env:HOME}/src/odoo20/addons,${workspaceFolder}",
+        "--dev=xml"
+      ],
+      "console": "integratedTerminal",
+      "justMyCode": false
+    }
+  ]
+}

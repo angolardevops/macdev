@@ -16,6 +16,7 @@ cd ~/macdev
 ./scripts/install.sh              # Homebrew + Brewfile + languages + Podman
 ./scripts/install.sh --dotfiles   # optional: link the dotfiles (backs up yours first)
 ./scripts/install.sh --models     # optional: download the Ollama models
+./scripts/install.sh --vscode     # optional: VS Code extensions and settings
 ./scripts/verify.sh               # check that everything is installed and running
 ```
 
@@ -49,6 +50,7 @@ Everything is listed in the [Brewfile](Brewfile).
 | [06 — Linux-like CLI](docs/en/06-linux-cli.md) | GNU tools first in `PATH`, BSD ↔ GNU differences table |
 | [07 — Productivity](docs/en/07-productivity.md) | zsh, starship, fzf, zoxide, tmux, shortcuts, window management |
 | [08 — macOS tweaks](docs/en/08-macos-defaults.md) | useful `defaults write` settings for developers |
+| [09 — VS Code](docs/en/09-vscode.md) | extensions, settings, debugging (Go, Python, Rust, Odoo), Dev Containers, Ollama in the editor |
 | [Troubleshooting](docs/en/troubleshooting.md) | common errors and fixes |
 
 The Portuguese originals are in [`docs/`](docs); every guide links to its translation.
@@ -77,6 +79,7 @@ scripts/install.sh        full, idempotent install
 scripts/verify.sh         shows versions and service status; exits 1 if something is missing
 scripts/macos-defaults.sh macOS tweaks (optional — read it before running)
 dotfiles/                 zshrc, tmux.conf, starship.toml, example gitconfig, global gitignore
+dotfiles/vscode/          VS Code extensions list, settings.json and launch.json
 odoo/                     Odoo 20 + PostgreSQL 16 docker-compose
 docs/                     the guides (Portuguese)
 docs/en/                  the guides (English)

@@ -15,6 +15,8 @@ git clone https://github.com/angolardevops/macdev.git ~/macdev
 cd ~/macdev
 ./scripts/install.sh          # Homebrew + Brewfile + linguagens + Podman
 ./scripts/install.sh --dotfiles   # opcional: liga os dotfiles (faz backup dos teus)
+./scripts/install.sh --models     # opcional: descarrega os modelos do Ollama
+./scripts/install.sh --vscode     # opcional: extensões e definições do VS Code
 ./scripts/verify.sh           # confirma que está tudo instalado
 ```
 
@@ -33,6 +35,7 @@ O `install.sh` é idempotente: podes corrê-lo várias vezes. Os passos que prec
 | [06 — CLI como no Linux](docs/06-cli-linux.md) | GNU coreutils/sed/grep/find no PATH, tabela de diferenças BSD↔GNU |
 | [07 — Produtividade](docs/07-produtividade.md) | zsh, starship, fzf, zoxide, tmux, atalhos, janelas |
 | [08 — Ajustes do macOS](docs/08-macos-defaults.md) | `defaults write` úteis para quem programa |
+| [09 — VS Code](docs/09-vscode.md) | extensões, definições, debug (Go, Python, Rust, Odoo), Dev Containers, Ollama no editor |
 | [Resolução de problemas](docs/troubleshooting.md) | erros comuns e como resolver |
 
 ## Estrutura
@@ -43,6 +46,7 @@ scripts/install.sh       instalação completa e idempotente
 scripts/verify.sh        mostra versões e o estado dos serviços
 scripts/macos-defaults.sh ajustes do macOS (opcional, revê antes de correr)
 dotfiles/                zshrc, tmux.conf, starship.toml, gitconfig de exemplo
+dotfiles/vscode/         extensões, settings.json e launch.json do VS Code
 odoo/                    docker-compose do Odoo 20 + PostgreSQL 16
 docs/                    os guias
 ```
